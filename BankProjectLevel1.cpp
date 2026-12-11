@@ -7,88 +7,20 @@
 #include <vector>
 #include <fstream>
 using namespace std;
+
 const string FileName = "text.txt";
 #include "MyFirstLibrary.h"
-struct stClient
-{
-    string AccountNumber;
-    string PinCode;
-    string ClientName;
-    string ClientPhone;
-    string ClientEmail;
-    float ClientBalance;
-    bool MarkForDelete = false;
-};
+#include "BankHeader.h"
+using namespace BankSystem;
+
 enum MainMenueOptions {eShowClientList = 1, eAddNewClient = 2, eDeleteClient = 3, eEditClient = 4, eFindClient = 5, eTransactions = 6, eExit = 7};
 enum TransactionsMenueOptions {eDeposit = 1, eWithdraw = 2, eTotalBalance = 3, eMainMenue = 4};
+
 void ShowMainMenueScreen(vector <stClient> &vClients);
 void GoBackToMainMenue(vector <stClient> &vClients);
 void ShowTransactions(vector <stClient> &vClients);
 void GoBackToTransactionsMenue(vector <stClient> &vClients);
 
-stClient ConvertLineToRecored(string Line, string Spearator = "#//#")
-{
-    vector <string> vClientData = SplitInVector::SplitString(Line, Spearator);
-    stClient sClients;
-
-    sClients.AccountNumber = vClientData[0];
-    sClients.PinCode = vClientData[1];
-    sClients.ClientName = vClientData[2];
-    sClients.ClientPhone = vClientData[3];
-    sClients.ClientEmail = vClientData[4];
-    sClients.ClientBalance = stof(vClientData[5]);
-
-    return sClients;
-}
-vector <stClient> LoadClientsDataFromFile(string FileName)
-{
-    fstream myFile;
-    vector <stClient> vClients;
-
-    myFile.open(FileName, ios::in);
-    if (myFile.is_open())
-    {
-        string Line;
-        stClient sClients;
-        while (getline(myFile, Line))
-        {
-            if (!Line.empty())
-            {
-                     
-                sClients = ConvertLineToRecored(Line);
-                vClients.push_back(sClients);
-            }
-        }  
-        myFile.close(); 
-    }
-    return vClients;
-} 
-string ConvertRecordToLine(stClient &ClientData, string Sperator = "#//#")
-{
-    string stClintRecord = "";
-    stClintRecord += ClientData.AccountNumber + Sperator;
-
-    stClintRecord += ClientData.PinCode + Sperator;
-
-    stClintRecord += ClientData.ClientName + Sperator;
-
-    stClintRecord += ClientData.ClientPhone + Sperator;
-
-    stClintRecord += ClientData.ClientEmail + Sperator;
-
-    stClintRecord += to_string(ClientData.ClientBalance);
-    return stClintRecord;
-}
-void PrintClientRecordLine(stClient Client)
-{
-    cout << "| " << setw(15) << left << Client.AccountNumber;
-    cout << "| " << setw(15) << left << Client.PinCode;
-    cout << "| " << setw(19) << left << Client.ClientName;
-    cout << "| " << setw(19) << left << Client.ClientPhone;
-    cout << "| " << setw(24) << left << Client.ClientEmail;
-    cout << "| " << setw(10) << left << Client.ClientBalance;
-    cout << "|" << endl;
-}
 void ShowClientList(vector <stClient> &vClients)
 {
     system("cls");
@@ -114,24 +46,10 @@ void ShowClientList(vector <stClient> &vClients)
     PrintSperator::PrintSeparatorLine('-', 115);
     GoBackToMainMenue(vClients);
 }
-bool IsClientExistByAccountNumber(string AccountNum, stClient &Client)
-{
-    vector <stClient> vClients = LoadClientsDataFromFile(FileName);
-    for (stClient &C : vClients)
-    {
-        if (C.AccountNumber == AccountNum)
-        {
-            Client = C;
-            return true;
-        }
-    }
-    return false;
-}
 void AddNewClients(vector <stClient> &vClients)
 {
     stClient ClientInfo;
     char AddMore = 'Y';
-
     PrintSperator::PrintSeparatorLine('-', 50);
     cout << "Add New Client screen \n";
     PrintSperator::PrintSeparatorLine('-', 50);
@@ -140,23 +58,8 @@ void AddNewClients(vector <stClient> &vClients)
     
     do
     {
-        while (true)
-        {
-            cout << "Enter Account Number? \n";
-            cin >> ClientInfo.AccountNumber;
-
-            if(IsClientExistByAccountNumber(ClientInfo.AccountNumber, ClientInfo))
-            {
-                cout << "Client [" << ClientInfo.AccountNumber << "] already exists.. \n";
-                cout << "Enter another Account Number? \n";
-            }   
-            else
-            {
-                break;
-            }
-        }
-  
-
+        AccountNumberVerification(ClientInfo.AccountNumber,  ClientInfo);
+    
         cout << "Enter Pin Code? \n";
         cin >> ClientInfo.PinCode;
 
@@ -201,50 +104,9 @@ void AddNewClients(vector <stClient> &vClients)
     vClients = LoadClientsDataFromFile(FileName);
     GoBackToMainMenue(vClients);
 }
-bool MarkClientForDeleteByAccountNumber(string AccountNum, vector<stClient> &vClients)
-{
-    for (stClient &C : vClients)
-    {
-        if (C.AccountNumber == AccountNum)
-        {
-           return C.MarkForDelete = true;
-        }   
-    }
-    return false;
-}
-bool SaveClientsDataToFile(vector<stClient> &vClients, string FileName)
-{
-    fstream MyFile;
-    MyFile.open(FileName, ios::out);
-    if (MyFile.is_open())
-    {
-        for (stClient &C : vClients)
-        {
-            if (C.MarkForDelete == false)
-            {
-               MyFile << ConvertRecordToLine(C) << endl;
-            }
-        } 
-        MyFile.close();
-        return 1;    
-    }
-    return 0;
-}
-void DisplayClientCard(const stClient &Clients)
-{
-    PrintSperator::PrintSeparatorLine('-', 50);
-    cout << "The following are the client details: \n";
-    cout << "Account Number: " << Clients.AccountNumber << endl; 
-    cout << "Code Pin: " << Clients.PinCode << endl;
-    cout << "Full Name: " << Clients.ClientName << endl;
-    cout << "Phone: " << Clients.ClientPhone << endl;
-    cout << "Email: " << Clients.ClientEmail << endl;
-    cout << "Balance: " << Clients.ClientBalance << endl;
-    PrintSperator::PrintSeparatorLine('-', 50);
-}
 void DeleteClient(vector <stClient> &vClients)
 { 
-    stClient ClientInfo;
+   
     char DeleteMore = 'y';
     char Answer = 'n';
 
@@ -253,22 +115,8 @@ void DeleteClient(vector <stClient> &vClients)
     PrintSperator::PrintSeparatorLine('-', 100);
     do
     {
-        while (true)
-        {
-            cout << "Enter Account Number? \n";
-            cin >> ClientInfo.AccountNumber;
-
-            if(IsClientExistByAccountNumber(ClientInfo.AccountNumber, ClientInfo))
-            {
-                break;                
-            }   
-            else
-            {
-                cout << "Client [" << ClientInfo.AccountNumber << "] there is nothing inside the file... \n";
-                cout << "Enter another Account Number? \n";
-            }
-        }
-            
+            stClient ClientInfo;
+            AccountNumberVerification(ClientInfo.AccountNumber, ClientInfo, true);
             DisplayClientCard(ClientInfo);
 
             cout << "\nAre you sure you want to delete this client? (Y/N): \n";
@@ -290,55 +138,8 @@ void DeleteClient(vector <stClient> &vClients)
     } while (DeleteMore == 'y' || DeleteMore == 'Y');
     GoBackToMainMenue(vClients);
 }
-stClient ChangeClientRecord(string AccountNum)
-{
-    stClient stUser;
-    stUser.AccountNumber = AccountNum;
-
-    cout << "Enter Pin Code? \n";
-    cin >> stUser.PinCode;
-
-    cout << "Enter Full Name? \n";
-    getline(cin >> ws, stUser.ClientName);
-
-    cout << "Enter Phone? \n";
-    cin >> stUser.ClientPhone;
-
-    cout << "Enter Email? \n";
-    getline(cin >> ws, stUser.ClientEmail);
-
-    while (true)
-        {
-            cout << "Enter Balance? \n";
-            cin >> stUser.ClientBalance;
-            if (cin.fail() || stUser.ClientBalance <= 0)
-            {
-                cin.clear();
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                cout << "Invalid input. Please enter a valid number for the balance.\n";
-            }
-            else
-            {
-                break;
-            }
-        }
-    return stUser;
-}
-bool UpdateClientByAccountNumber(string AccountNum, vector <stClient> &vClients)
-{
-    for (stClient &C : vClients)
-    {
-        if (C.AccountNumber == AccountNum)
-        {
-            C = ChangeClientRecord(AccountNum);
-            return true; 
-        }
-    }
-    return false;
-}
 void EditClient(vector <stClient> &vClients)
 {
-    stClient ClientInfo;
     char EditMore = 'y';
     char Answer = 'n';
 
@@ -348,21 +149,8 @@ void EditClient(vector <stClient> &vClients)
 
     do
     {
-        while (true)
-        {
-            cout << "Enter Account Number? \n";
-            cin >> ClientInfo.AccountNumber;
-            if(IsClientExistByAccountNumber(ClientInfo.AccountNumber, ClientInfo))
-            {
-                break;                
-            }   
-            else
-            {
-                cout << "Client [" << ClientInfo.AccountNumber << "] there is nothing inside the file... \n";
-                cout << "Enter another Account Number? \n";
-            }
-        }
-
+        stClient ClientInfo;
+        AccountNumberVerification(ClientInfo.AccountNumber, ClientInfo, true);
         DisplayClientCard(ClientInfo);
 
         cout << "Are you sure you want to edit this client? (Y/N): ";
@@ -377,7 +165,6 @@ void EditClient(vector <stClient> &vClients)
         else
         {
             cout << "\n\nThe user has not been updated.\n\n";
-            break;
         }
         cout << "Do you want to edit More client? (Y/N): \n";
         cin >> EditMore; 
@@ -386,7 +173,6 @@ void EditClient(vector <stClient> &vClients)
 }
 void FindClient(vector <stClient> &vClients)
 {
-    stClient ClientInfo;
     char FindMore = 'y';
 
     PrintSperator::PrintSeparatorLine('-', 100);
@@ -394,22 +180,8 @@ void FindClient(vector <stClient> &vClients)
     PrintSperator::PrintSeparatorLine('-', 100);
     do
     {
-        while (true)
-        {
-            cout << "Enter Account Number? \n";
-            cin >> ClientInfo.AccountNumber;
-
-            if(IsClientExistByAccountNumber(ClientInfo.AccountNumber, ClientInfo))
-            {
-                break;                
-            }   
-            else
-            {
-                cout << "Client [" << ClientInfo.AccountNumber << "] there is nothing inside the file... \n";
-                cout << "Enter another Account Number? \n";
-            }
-        }
-
+        stClient ClientInfo;
+        AccountNumberVerification(ClientInfo.AccountNumber, ClientInfo, true);
         DisplayClientCard(ClientInfo);
 
         cout << "Do you want to find another client? (Y/N): \n";
@@ -425,22 +197,7 @@ void TransactionDeposit(vector <stClient> &vClients)
     PrintSperator::PrintSeparatorLine('=', 50);
 
     stClient ClientInfo;
-
-    while (true)
-    {
-        cout << "Enter Account Number? \n";
-        cin >> ClientInfo.AccountNumber;
-
-        if(!IsClientExistByAccountNumber(ClientInfo.AccountNumber, ClientInfo))
-        {
-            cout << "Client [" << ClientInfo.AccountNumber << "] there is nothing inside the file... \n";
-            cout << "Enter another Account Number? \n";                  
-        }
-        else
-        {
-            break;
-        }
-    }
+    AccountNumberVerification(ClientInfo.AccountNumber, ClientInfo, true);
     DisplayClientCard(ClientInfo);
 
     float Amount = 0;
@@ -464,6 +221,7 @@ void TransactionDeposit(vector <stClient> &vClients)
             {
                 ClientInfo.ClientBalance += Amount;
                 cout << "Deposit Successful. New Balance: " << ClientInfo.ClientBalance << endl;
+                IsDeposit = true;
                 break;  
             }
             else
@@ -493,22 +251,9 @@ void TransactionWithdraw(vector <stClient> &vClients)
     cout << "\t\tWithdraw Screen \n";
     PrintSperator::PrintSeparatorLine('=', 50);
     stClient ClientInfo;
-    while (true)
-    {
-        cout << "Enter Account Number? \n";
-        cin >> ClientInfo.AccountNumber;
-
-        if(!IsClientExistByAccountNumber(ClientInfo.AccountNumber, ClientInfo))
-        {
-            cout << "Client [" << ClientInfo.AccountNumber << "] there is nothing inside the file... \n";
-            cout << "Enter another Account Number? \n";                  
-        }
-        else
-        {
-            break;
-        }
-    }
+    AccountNumberVerification(ClientInfo.AccountNumber, ClientInfo, true);
     DisplayClientCard(ClientInfo);
+
     float Amount = 0;
     char Confirm = 'n';
     bool IsWithdrawn = false;
@@ -553,15 +298,6 @@ void TransactionWithdraw(vector <stClient> &vClients)
         SaveClientsDataToFile(vClients, FileName);
         }
         GoBackToTransactionsMenue(vClients);  
-}
-void PrintIdAndNameAndBalaneForClient(stClient Client)
-{
-    cout << "|" << setw(50) << left << Client.AccountNumber;
-  
-    cout << "|" << setw(50) << left << Client.ClientName;
-
-    cout << "|" << setw(50)<< left << Client.ClientBalance;
-    cout << "|" << endl;
 }
 void TotalBalance(vector <stClient> &vClients)
 {

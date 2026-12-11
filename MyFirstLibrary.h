@@ -351,5 +351,75 @@ void PrintSeparatorLine(char Separator, int NumtoReapat)
     cout << endl;
 }
 }
+namespace BankSystem
+{
+//
+struct stRecord
+{
+    string AccountNumber;
+    string PinCode;
+    string ClientName;
+    string ClientPhone;
+    string ClientEmail;
+    double ClientBalance;
+    bool MarkForDelete = false;
+};
+//
+stRecord ConvertLineToRecored(string Line, string Spearator = "#//#")
+{
+    vector <string> vClientData = SplitInVector::SplitString(Line, Spearator);
+    stRecord sClients;
 
+    sClients.AccountNumber = vClientData[0];
+    sClients.PinCode = vClientData[1];
+    sClients.ClientName = vClientData[2];
+    sClients.ClientPhone = vClientData[3];
+    sClients.ClientEmail = vClientData[4];
+    sClients.ClientBalance = stod(vClientData[5]);
+
+    return sClients;
+}
+//
+vector <stRecord> LoadClientsDataFromFile(string FileName)
+{
+    fstream myFile;
+    vector <stRecord> vClients;
+
+    myFile.open(FileName, ios::in);
+    if (myFile.is_open())
+    {
+        string Line;
+        stRecord sClients;
+        while (getline(myFile, Line))
+        {
+            if (!Line.empty())
+            {
+                     
+                sClients = ConvertLineToRecored(Line);
+                vClients.push_back(sClients);
+            }
+        }  
+        myFile.close(); 
+    }
+    return vClients;
+} 
+
+//
+string ConvertRecordToLine(stRecord &ClientData, string Sperator = "#//#")
+{
+    string stClintRecord = "";
+    stClintRecord += ClientData.AccountNumber + Sperator;
+
+    stClintRecord += ClientData.PinCode + Sperator;
+
+    stClintRecord += ClientData.ClientName + Sperator;
+
+    stClintRecord += ClientData.ClientPhone + Sperator;
+
+    stClintRecord += ClientData.ClientEmail + Sperator;
+
+    stClintRecord += to_string(ClientData.ClientBalance);
+    return stClintRecord;
+}
+}
 #endif
